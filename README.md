@@ -1,54 +1,59 @@
-# **Secure File Storage System**
+# Secure File Manager
 
-## **Introduction**
-Secure File Storage System is a web application built using Flask and cryptography, allowing users to securely upload, store, and download files. The system encrypts files before storing them on the server and decrypts them upon retrieval, ensuring data security and confidentiality.
+A small Flask app for storing files encrypted. Files are encrypted before they are saved and decrypted only in memory when you download them.
 
-## **Installation**
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Hafiz-shamnad/Secure-file-manager.git
-   cd secure_file_storage
-   ```
+![List of stored files](docs/screenshot.png)
 
-2. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Security
 
-3. **Set up the keys:**
-   Create an encryption key:
-   ```bash
-   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-   ```
-   Save it somewhere safe, then set it as the `ENCRYPTION_KEY` environment variable before starting the app. Files can't be opened again without it. To stay logged in after a restart, also set `FLASK_SECRET_KEY` to a long random value.
+- **Encrypted storage** with Fernet (AES-128 and HMAC-SHA256), so a file that was changed on disk is refused
+- **Never stored unencrypted**, including after a download
+- **Every page needs a login**, and file names can't point outside the upload folder
+- **No keys in the code**: they come from environment variables
+- **HTTPS** by default, with a self-signed certificate for local use
 
-## **Usage**
-1. **Run the application:**
-   ```bash
-   python app.py
-   ```
+## Run it
 
-2. **Access the application:**
-   Open your web browser and go to `https://localhost:5000`.
+```bash
+git clone https://github.com/Hafiz-shamnad/Secure-file-manager.git
+cd Secure-file-manager
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-3. **Register or log in:**
-   Create a new account or log in with your existing credentials to start using the application.
+Create an encryption key and keep it somewhere safe. **Without it, your files can't be opened again.**
 
-4. **Upload files securely:**
-   Choose a file, upload it, and it will be securely encrypted before storage.
+```bash
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
 
-5. **Download files securely:**
-   Access your uploaded files and download them securely. They will be decrypted upon download.
+Set these environment variables, then run `python app.py`:
 
-## **Features**
-- Secure file upload and download
-- User authentication and session management
-- Encrypted file storage on the server
-- Flash messages for feedback
+| Variable | Value |
+|---|---|
+| `ENCRYPTION_KEY` | The key you just created |
+| `APP_USERNAME` | The name you will log in with |
+| `APP_PASSWORD` | A strong password |
+| `FLASK_SECRET_KEY` | Optional: a long random value that keeps you logged in after a restart |
 
-## **Dependencies**
-- Flask: 2.0.2
-- cryptography: 36.0.0
+Open https://localhost:5000. Your browser will warn about the self-signed certificate.
 
-## **License**
-This project is licensed under the MIT License. See the LICENSE file for details.
+## Tests
+
+```bash
+pip install pytest
+python -m pytest
+```
+
+They check that files stay encrypted, changed files are refused, and nothing works without a login.
+
+## Limits
+
+- One user, and one key for all files
+- Files up to 50 MB, because each one is encrypted in memory
+- No limit on login attempts, so don't expose it to the internet as it is
+
+## License
+
+[MIT](LICENSE)
