@@ -15,8 +15,12 @@ Secure File Storage System is a web application built using Flask and cryptograp
    pip install -r requirements.txt
    ```
 
-3. **Set up the secret key:**
-   Replace the placeholder 'your_secret_key` in `app.py` with your actual secret key.
+3. **Set up the keys:**
+   Create an encryption key:
+   ```bash
+   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+   ```
+   Save it somewhere safe, then set it as the `ENCRYPTION_KEY` environment variable before starting the app. Files can't be opened again without it. To stay logged in after a restart, also set `FLASK_SECRET_KEY` to a long random value.
 
 ## **Usage**
 1. **Run the application:**

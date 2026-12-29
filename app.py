@@ -2,19 +2,23 @@ from flask import Flask, render_template, request, redirect, url_for, send_from_
 from werkzeug.utils import secure_filename
 from cryptography.fernet import Fernet, InvalidToken
 import os
+import secrets
 import tempfile ,shutil
 
 
 app = Flask(__name__)
-app.secret_key = 'supersecretkey'  # Required for flash messages
+# Signs the session cookie. Without FLASK_SECRET_KEY, everyone is logged out on restart.
+app.secret_key = os.environ.get('FLASK_SECRET_KEY') or secrets.token_hex(32)
 
 # Path to the uploads directory
 UPLOAD_FOLDER = 'uploads'
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
-# Replace 'your_secret_key_here' with your actual secret key
-SECRET_KEY = "Your_Secret_Key" 
-cipher = Fernet(SECRET_KEY)
+# Encrypts the stored files. Losing this key means losing the files.
+ENCRYPTION_KEY = os.environ.get('ENCRYPTION_KEY')
+if not ENCRYPTION_KEY:
+    raise SystemExit('Set the ENCRYPTION_KEY environment variable first. See README.md.')
+cipher = Fernet(ENCRYPTION_KEY)
 
 # Ensure the upload directory exists
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
