@@ -1,65 +1,122 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Home</title>
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORTIX</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
 </head>
-
 <body>
-    <div class="container">
-        <h1>Welcome</h1>
-        {% for category, message in get_flashed_messages(with_categories=true) %}
-        <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
-        {% endfor %}
-        <div class="mb-3 button-container">
-            <a class="button-upload" href="{{ url_for('upload') }}"><svg xmlns="http://www.w3.org/2000/svg" fill="none"
-                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M13.5 3H12H8C6.34315 3 5 4.34315 5 6V18C5 19.6569 6.34315 21 8 21H11M13.5 3L19 8.625M13.5 3V7.625C13.5 8.17728 13.9477 8.625 14.5 8.625H19M19 8.625V11.8125"
-                        stroke="#ffffff" stroke-width="2"></path>
-                    <path d="M17 15V18M17 21V18M17 18H14M17 18H20" stroke="#ffffff" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>Upload File</a>
-            <a class="button-logout" href="{{ url_for('logout') }}">
-                <div class="sign"><svg viewBox="0 0 512 512">
-                        <path
-                            d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z">
-                        </path>
-                    </svg></div>
-                <div class="text"> Logout </div>
-            </a>
-        </div>
-        <h2>Available Files for Download</h2>
-        <ul class="list-group">
-            {% for filename in files %}
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <div class="file-container">
-                    <a href="{{ url_for('download', filename=filename) }}" class="file-link">{{ filename }}</a>
-                    <form action="{{ url_for('delete', filename=filename) }}" method="post" class="delete-form"
-                        onsubmit="return confirm('Are you sure you want to delete this file?');">
-                        <button class="button-delete" type="submit">
-                            <span class="text-delete">Delete</span>
-                            <span class="icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-                                    <path
-                                        d="M24 20.188l-8.315-8.209 8.2-8.282-3.697-3.697-8.212 8.318-8.31-8.203-3.666 3.666 8.321 8.24-8.206 8.313 3.666 3.666 8.237-8.318 8.285 8.203z">
-                                    </path>
-                                </svg>
-                            </span>
-                        </button>
-                    </form>
-                </div>
-            </li>
-            {% endfor %}
-        </ul>
-    </div>
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
+<noscript>FORTIX needs JavaScript.</noscript>
 
+<main id="gate" hidden>
+  <form id="gate-form">
+    <p class="brand"><img src="/static/icon.svg" alt="" width="40" height="40">FORTIX</p>
+    <h1 id="gate-title"></h1>
+    <p id="gate-text"></p>
+    <label id="recovery-row" hidden>Recovery key<input id="recovery" autocomplete="off" spellcheck="false"></label>
+    <label><span id="password-label"></span><input id="password" type="password"></label>
+    <label id="again-row" hidden>Type it again<input id="again" type="password" autocomplete="new-password"></label>
+    <p id="gate-error" role="alert" hidden></p>
+    <button class="primary" id="gate-button"></button>
+    <button type="button" class="link" id="gate-switch" hidden></button>
+  </form>
+  <div class="comb" aria-hidden="true"><svg id="gate-comb"></svg></div>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <p class="brand"><img src="/static/icon.svg" alt="" width="38" height="38">FORTIX</p>
+    <nav aria-label="Pages">
+      <a href="#/overview"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg><span>Overview</span></a>
+      <a href="#/files"><svg viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v11H4z"/></svg><span>Files</span></a>
+      <a href="#/activity"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span>Activity</span></a>
+      <a href="#/security"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg><span>Security</span></a>
+    </nav>
+    <p class="clock"><span id="date"></span> <b id="time"></b></p>
+  </header>
+
+  <div class="rail" role="group" aria-label="Actions">
+    <button id="do-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add files</span></button>
+    <button id="do-check"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg><span>Check files</span></button>
+    <button id="do-lock"><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><span>Lock</span></button>
+    <input type="file" id="picker" multiple hidden>
+  </div>
+
+  <main id="pages">
+    <div class="title">
+      <h1 id="title" tabindex="-1"></h1>
+      <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4 4"/></svg><input id="find" type="search" placeholder="Find a file" aria-label="Find a file"></label>
+    </div>
+
+    <section id="overview" class="page">
+      <div class="panel stats" id="stats"></div>
+      <div class="panel flow">
+        <div class="top"><h2>Added and downloaded</h2><select id="span" aria-label="Days shown"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select></div>
+        <div class="pair" id="flow-totals"></div>
+        <div class="chart"><svg id="flow" tabindex="0" role="img"></svg><div class="tip" id="tip" hidden></div></div>
+      </div>
+      <div class="panel health">
+        <div class="top"><h2>File health</h2><button class="round" id="check-too" aria-label="Check all files"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg></button></div>
+        <svg id="comb" role="img"></svg>
+        <ul class="legend" id="health-legend"></ul>
+      </div>
+      <div class="panel kinds">
+        <h2>What’s stored</h2>
+        <a class="pill" href="#/files"><span>Files protected: <b id="pill-count"></b></span><i><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></i></a>
+        <div class="blocks" id="blocks" aria-hidden="true"></div>
+        <ul class="split" id="kinds"></ul>
+      </div>
+      <div class="panel signins">
+        <h2>Sign-ins this week</h2>
+        <div class="pair" id="signin-totals"></div>
+        <div class="bars" id="signins"></div>
+      </div>
+      <div class="panel latest">
+        <div class="top"><h2>Latest files</h2><a class="round" href="#/files" aria-label="Show all files"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
+        <ul id="latest"></ul>
+      </div>
+    </section>
+
+    <section id="files" class="page">
+      <div class="chips" id="kind-chips" role="group" aria-label="Kind of file"></div>
+      <div class="panel table">
+        <table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table>
+        <div id="no-files" class="empty" hidden></div>
+      </div>
+    </section>
+
+    <section id="activity" class="page">
+      <div class="chips" id="event-chips" role="group" aria-label="Kind of activity"></div>
+      <div class="panel"><ul id="events"></ul></div>
+    </section>
+
+    <section id="security" class="page">
+      <div class="panel disk">
+        <div class="top"><h2>What someone would find on the disk</h2><select id="disk-file" aria-label="File to look at"></select></div>
+        <div class="sides"><div><p class="muted">In FORTIX</p><div id="readable"></div></div><div><p class="muted">On the disk</p><p id="disk-name"></p><code id="disk-bytes"></code></div></div>
+      </div>
+      <div class="panel facts"><h2>How files are protected</h2><dl>
+        <dt>Encrypted as they arrive</dt><dd>AES-256-GCM, with a new key for every file. No readable copy is written to the disk.</dd>
+        <dt>Names are hidden too</dt><dd>Names, sizes and this activity log are in an encrypted index.</dd>
+        <dt>Changes are noticed</dt><dd>Every part of a file is checked before you get it.</dd>
+        <dt>Your password isn’t stored</dt><dd>It unlocks the vault’s key through scrypt, which makes each guess slow. After five wrong tries, waits begin at 30 seconds.</dd>
+      </dl></div>
+      <form class="panel change" id="change">
+        <h2>Change password</h2>
+        <label>Current password<input type="password" id="old" autocomplete="current-password" required></label>
+        <label>New password<input type="password" id="new" autocomplete="new-password" required></label>
+        <p id="change-error" role="alert" hidden></p>
+        <button class="primary">Change password</button>
+      </form>
+    </section>
+  </main>
+  <div id="drop" hidden><p>Drop the files to encrypt them</p></div>
+</div>
+
+<ul id="notes" aria-live="polite"></ul>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+</body>
 </html>
